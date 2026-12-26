@@ -23,6 +23,7 @@ export function MatchPage({ onStatusChange }) {
   const [match, setMatch] = useState(null);
   const [leaderboardRows, setLeaderboardRows] = useState([]);
   const [chatMessages, setChatMessages] = useState([]);
+  const [summaryBanner, setSummaryBanner] = useState(null);
   const [simulating, setSimulating] = useState(false);
   const [actionError, setActionError] = useState("");
 
@@ -32,7 +33,7 @@ export function MatchPage({ onStatusChange }) {
       const found = (data.matches || []).find((m) => m.matchId === matchId) || null;
       setMatch(found);
     } catch {
-      // Non-fatal; WS still streams balls
+      // Non-fatal
     }
   }, [matchId]);
 
@@ -49,9 +50,14 @@ export function MatchPage({ onStatusChange }) {
     setChatMessages((prev) => [...prev.slice(-99), msg]);
   }, []);
 
+  const handleInningsSummary = useCallback((msg) => {
+    setSummaryBanner(msg);
+  }, []);
+
   const { balls, status, error: socketError } = useMatchSocket(matchId, {
     onLeaderboardUpdate: fetchLeaderboard,
     onChatMessage: handleChatMessage,
+    onInningsSummary: handleInningsSummary,
   });
 
   useEffect(() => {
@@ -67,9 +73,7 @@ export function MatchPage({ onStatusChange }) {
     setSimulating(true);
     setActionError("");
     try {
-      await apiRequest(`/api/matches/${encodeURIComponent(matchId)}/simulate`, {
-        method: "POST",
-      });
+      await apiRequest(`/api/matches/${encodeURIComponent(matchId)}/simulate`, { method: "POST" });
       await fetchMatchMeta();
     } catch (err) {
       setActionError(err.message);
@@ -81,6 +85,17 @@ export function MatchPage({ onStatusChange }) {
   return (
     <main className="mx-auto max-w-4xl space-y-4 px-4 py-4">
       <ErrorMessage message={socketError || actionError} />
+
+      {summaryBanner && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+          <p className="font-bold">Innings {summaryBanner.innings} Summary</p>
+          <ul className="mt-1 list-disc pl-5 text-xs">
+            {(summaryBanner.highlights || []).map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <Scoreboard
         match={match}
@@ -111,16 +126,13 @@ export function MatchPage({ onStatusChange }) {
       </div>
 
       {activeTab === "feed" && <BallFeed balls={balls} />}
-
       {activeTab === "predict" && (
         <div className="space-y-4">
           <PredictionCard matchId={matchId} match={match} onSubmitted={fetchLeaderboard} />
           <Leaderboard rows={leaderboardRows} />
         </div>
       )}
-
       {activeTab === "chat" && <ChatBox matchId={matchId} messages={chatMessages} />}
-
       {activeTab === "ask" && <AskMatch matchId={matchId} />}
     </main>
   );

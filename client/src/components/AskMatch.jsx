@@ -28,8 +28,7 @@ export function AskMatch({ matchId }) {
   }
 
   function handleVoice() {
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setError("Voice input is not supported in this browser.");
       return;
@@ -40,18 +39,14 @@ export function AskMatch({ matchId }) {
       const transcript = event.results?.[0]?.[0]?.transcript || "";
       setQuestion(transcript);
     };
-    recognition.onerror = () => {
-      setError("Could not capture voice input.");
-    };
+    recognition.onerror = () => setError("Could not capture voice input.");
     recognition.start();
   }
 
   return (
     <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <h3 className="text-sm font-bold text-slate-900">Ask the Match</h3>
-      <p className="text-xs text-slate-500">
-        Grounded strictly in stored ball-by-ball match data.
-      </p>
+      <p className="text-xs text-slate-500">Grounded strictly in stored ball-by-ball match data.</p>
 
       <form onSubmit={handleAsk} className="flex gap-2">
         <label htmlFor="ask-input" className="sr-only">
@@ -89,10 +84,7 @@ export function AskMatch({ matchId }) {
       )}
 
       {answer && (
-        <div
-          aria-live="polite"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-slate-800"
-        >
+        <div aria-live="polite" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-slate-800">
           {answer}
         </div>
       )}

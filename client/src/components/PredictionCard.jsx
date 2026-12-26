@@ -7,7 +7,7 @@ export function PredictionCard({ matchId, match, onSubmitted }) {
   const { isAuthenticated } = useAuth();
   const [selectedBucket, setSelectedBucket] = useState("6-10");
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState(null); // { type: "ok" | "err", text: string }
+  const [feedback, setFeedback] = useState(null);
 
   const innings = match?.currentInnings || 1;
   const nextOver = (match?.completedOvers || 0) + 1;
@@ -24,11 +24,7 @@ export function PredictionCard({ matchId, match, onSubmitted }) {
     try {
       await apiRequest(`/api/matches/${encodeURIComponent(matchId)}/predictions`, {
         method: "POST",
-        body: JSON.stringify({
-          innings,
-          over: nextOver,
-          bucket: selectedBucket,
-        }),
+        body: JSON.stringify({ innings, over: nextOver, bucket: selectedBucket }),
       });
       setFeedback({
         type: "ok",
@@ -43,11 +39,8 @@ export function PredictionCard({ matchId, match, onSubmitted }) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-    >
-      <div className="flex items-center justify-between gap-2">
+    <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold text-slate-900">
           Predict Over {nextOver} Runs (Innings {innings})
         </h3>
@@ -82,11 +75,7 @@ export function PredictionCard({ matchId, match, onSubmitted }) {
         disabled={submitting || !isAuthenticated}
         className="mt-3 w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
       >
-        {!isAuthenticated
-          ? "Log in to Predict"
-          : submitting
-          ? "Submitting..."
-          : "Lock Prediction"}
+        {!isAuthenticated ? "Log in to Predict" : submitting ? "Submitting..." : "Lock Prediction"}
       </button>
 
       {feedback && (

@@ -9,7 +9,7 @@ function authMiddleware(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET || "dev-secret");
     req.user = {
       id: payload.sub,
       role: payload.role,

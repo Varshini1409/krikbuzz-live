@@ -6,7 +6,7 @@ export function ChatBox({ matchId, messages }) {
   const { isAuthenticated } = useAuth();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
-  const [notice, setNotice] = useState(null); // { status?: number, text: string }
+  const [notice, setNotice] = useState(null);
 
   async function handleSend(e) {
     e.preventDefault();

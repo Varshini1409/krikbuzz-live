@@ -1,6 +1,5 @@
 export function ErrorMessage({ message, onRetry }) {
   if (!message) return null;
-
   return (
     <div
       role="alert"

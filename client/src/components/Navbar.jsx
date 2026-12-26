@@ -19,14 +19,14 @@ export function Navbar({ socketStatus }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
+        <div className="flex items-center gap-2.5">
           <Link to="/" className="text-lg font-extrabold tracking-tight text-slate-900">
             Krikbuzz<span className="text-emerald-600">Live</span>
           </Link>
           {socketStatus && (
             <span
-              className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase ${
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${
                 STATUS_STYLES[socketStatus] || STATUS_STYLES.connecting
               }`}
               aria-live="polite"
@@ -52,10 +52,7 @@ export function Navbar({ socketStatus }) {
             </>
           ) : (
             <>
-              <Link
-                to="/login"
-                className="rounded-lg px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100"
-              >
+              <Link to="/login" className="rounded-lg px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100">
                 Login
               </Link>
               <Link

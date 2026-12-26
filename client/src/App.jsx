@@ -19,10 +19,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route
-              path="/matches/:id"
-              element={<MatchPage onStatusChange={setSocketStatus} />}
-            />
+            <Route path="/matches/:id" element={<MatchPage onStatusChange={setSocketStatus} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

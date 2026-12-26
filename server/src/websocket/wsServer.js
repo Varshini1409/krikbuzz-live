@@ -2,7 +2,7 @@ const { WebSocketServer } = require("ws");
 const Redis = require("ioredis");
 const Ball = require("../models/Ball");
 
-const matchRooms = new Map(); // matchId -> Set<ws>
+const matchRooms = new Map();
 let pubClient = null;
 let subClient = null;
 let rateClient = null;
@@ -52,7 +52,7 @@ async function initRedis(redisUrl) {
       try {
         sendLocal(matchId, JSON.parse(message));
       } catch (_err) {
-        // Ignore malformed pub/sub payloads
+        // Ignore malformed payloads
       }
     });
 

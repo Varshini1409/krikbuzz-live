@@ -10,7 +10,7 @@ function signToken(user) {
       name: user.name,
       email: user.email,
     },
-    process.env.JWT_SECRET,
+    process.env.JWT_SECRET || "dev-secret",
     { expiresIn: "7d" }
   );
 }
@@ -37,12 +37,7 @@ async function signup(req, res) {
 
   return res.status(201).json({
     token: signToken(user),
-    user: {
-      id: user._id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-    },
+    user: { id: user._id, email: user.email, name: user.name, role: user.role },
   });
 }
 
@@ -60,12 +55,7 @@ async function login(req, res) {
 
   return res.json({
     token: signToken(user),
-    user: {
-      id: user._id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-    },
+    user: { id: user._id, email: user.email, name: user.name, role: user.role },
   });
 }
 

@@ -25,6 +25,22 @@ function pickWeighted(items) {
   return items[0].value;
 }
 
+async function emitInningsSummary(matchId, innings, balls) {
+  const runs = balls.reduce((s, b) => s + (b.runsBatter || 0) + (b.extras || 0), 0);
+  const wickets = balls.filter((b) => b.isWicket).length;
+  const boundaries = balls.filter((b) => b.runsBatter === 4 || b.runsBatter === 6).length;
+  const highlights = [
+    `Total: ${runs}/${wickets}`,
+    `Boundaries hit: ${boundaries}`,
+    `Deliveries faced: ${balls.length}`,
+  ];
+  broadcastToMatch(matchId, {
+    type: "innings_summary",
+    innings,
+    highlights,
+  });
+}
+
 async function emitSimulatedBall(matchId = "demo") {
   const match = await Match.findOne({ matchId });
   if (!match || match.status !== "live") return null;
@@ -34,6 +50,7 @@ async function emitSimulatedBall(matchId = "demo") {
   const over = Math.floor(legalCount / 6);
 
   if (over >= match.oversLimit) {
+    await emitInningsSummary(matchId, match.currentInnings, prevBalls);
     if (match.currentInnings === 1) {
       match.currentInnings = 2;
       match.completedOvers = 0;

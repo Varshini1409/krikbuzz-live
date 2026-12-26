@@ -21,7 +21,6 @@ const chatRoutes = require("./routes/chatRoutes");
 const askRoutes = require("./routes/askRoutes");
 
 const app = express();
-
 app.use(helmet());
 app.use(
   cors({

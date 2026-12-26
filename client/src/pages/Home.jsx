@@ -38,17 +38,14 @@ export function Home() {
           Refresh
         </button>
       </div>
-
       {loading && <Loading label="Loading matches..." />}
       <ErrorMessage message={error} onRetry={loadMatches} />
-
       {!loading && !error && matches.length === 0 && (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
           No matches found. Run <code className="font-mono">node src/scripts/seedAdmin.js</code> in{" "}
           <code className="font-mono">server/</code>.
         </div>
       )}
-
       <div className="grid gap-3 sm:grid-cols-2">
         {matches.map((m) => (
           <MatchCard key={m.matchId} match={m} />

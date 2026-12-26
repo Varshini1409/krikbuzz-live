@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { apiRequest } from "../services/api";
 import { createMatchSocket } from "../services/websocket";
 
-export function useMatchSocket(matchId, { onLeaderboardUpdate, onChatMessage } = {}) {
+export function useMatchSocket(matchId, { onLeaderboardUpdate, onChatMessage, onInningsSummary } = {}) {
   const [balls, setBalls] = useState([]);
-  const [status, setStatus] = useState("connecting"); // connecting | live | reconnecting | error
+  const [status, setStatus] = useState("connecting");
   const [error, setError] = useState("");
 
   const lastSeqRef = useRef(0);
@@ -12,8 +12,8 @@ export function useMatchSocket(matchId, { onLeaderboardUpdate, onChatMessage } =
   const retryCountRef = useRef(0);
   const mountedRef = useRef(true);
 
-  const callbacksRef = useRef({ onLeaderboardUpdate, onChatMessage });
-  callbacksRef.current = { onLeaderboardUpdate, onChatMessage };
+  const callbacksRef = useRef({ onLeaderboardUpdate, onChatMessage, onInningsSummary });
+  callbacksRef.current = { onLeaderboardUpdate, onChatMessage, onInningsSummary };
 
   const cacheKey = `krikbuzz_balls_${matchId}`;
 
@@ -92,6 +92,8 @@ export function useMatchSocket(matchId, { onLeaderboardUpdate, onChatMessage } =
           callbacksRef.current.onLeaderboardUpdate?.(msg);
         } else if (msg.type === "chat" && msg.message) {
           callbacksRef.current.onChatMessage?.(msg.message);
+        } else if (msg.type === "innings_summary") {
+          callbacksRef.current.onInningsSummary?.(msg);
         }
       };
 
@@ -105,7 +107,7 @@ export function useMatchSocket(matchId, { onLeaderboardUpdate, onChatMessage } =
 
       socket.onerror = () => {
         if (!mountedRef.current) return;
-        setError("Realtime connection interrupted; retrying…");
+        setError("Realtime connection interrupted; retrying...");
       };
     };
 
