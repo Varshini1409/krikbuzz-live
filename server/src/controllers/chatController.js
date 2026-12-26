@@ -31,5 +31,13 @@ async function postChat(req, res) {
   broadcastToMatch(req.params.id, { type: "chat", message });
   return res.status(201).json({ message });
 }
+async function getChatMessages(req, res) {
+  const messages = await Chat.find({ matchId: req.params.id })
+    .sort({ createdAt: 1 })
+    .limit(100)
+    .lean();
+  return res.json({ messages });
+}
 
-module.exports = { postChat };
+module.exports = { postChat, getChatMessages };
+

@@ -46,8 +46,21 @@ export function MatchPage({ onStatusChange }) {
     }
   }, [matchId]);
 
+  const fetchChatHistory = useCallback(async () => {
+    try {
+      const data = await apiRequest(`/api/matches/${encodeURIComponent(matchId)}/chat`);
+      setChatMessages(data.messages || []);
+    } catch {
+      // Non-fatal
+    }
+  }, [matchId]);
+
   const handleChatMessage = useCallback((msg) => {
-    setChatMessages((prev) => [...prev.slice(-99), msg]);
+    if (!msg) return;
+    setChatMessages((prev) => {
+      if (msg._id && prev.some((m) => m._id === msg._id)) return prev;
+      return [...prev.slice(-99), msg];
+    });
   }, []);
 
   const handleInningsSummary = useCallback((msg) => {
@@ -67,7 +80,8 @@ export function MatchPage({ onStatusChange }) {
   useEffect(() => {
     fetchMatchMeta();
     fetchLeaderboard();
-  }, [fetchMatchMeta, fetchLeaderboard]);
+    fetchChatHistory();
+  }, [fetchMatchMeta, fetchLeaderboard, fetchChatHistory]);
 
   async function handleSimulate() {
     setSimulating(true);
@@ -132,7 +146,9 @@ export function MatchPage({ onStatusChange }) {
           <Leaderboard rows={leaderboardRows} />
         </div>
       )}
-      {activeTab === "chat" && <ChatBox matchId={matchId} messages={chatMessages} />}
+      {activeTab === "chat" && (
+        <ChatBox matchId={matchId} messages={chatMessages} onMessageSent={handleChatMessage} />
+      )}
       {activeTab === "ask" && <AskMatch matchId={matchId} />}
     </main>
   );

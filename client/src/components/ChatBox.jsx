@@ -2,7 +2,7 @@ import { useState } from "react";
 import { apiRequest } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
-export function ChatBox({ matchId, messages }) {
+export function ChatBox({ matchId, messages, onMessageSent }) {
   const { isAuthenticated } = useAuth();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -16,10 +16,13 @@ export function ChatBox({ matchId, messages }) {
     setSending(true);
     setNotice(null);
     try {
-      await apiRequest(`/api/matches/${encodeURIComponent(matchId)}/chat`, {
+      const data = await apiRequest(`/api/matches/${encodeURIComponent(matchId)}/chat`, {
         method: "POST",
         body: JSON.stringify({ text: trimmed }),
       });
+      if (data.message) {
+        onMessageSent?.(data.message);
+      }
       setText("");
     } catch (err) {
       const label =
